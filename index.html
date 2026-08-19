@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jonathan Navarro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6DA;      /* warm sand */
+    --ink: #2A1E16;        /* deep contrast ink */
+    --rosa: #C1694A;       /* burnt terracotta — header/hero block */
+    --rosa-ink: #FBF2E9;   /* sand text on terracotta */
+    --turquesa: #4F7A6B;   /* cactus green — tags/labels */
+    --marigold: #D6A24C;   /* marigold — signature highlight */
+    --line: #DCCBB4;
+    --max: 640px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- sticky condensing header ---- */
+  #topbar{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:var(--rosa);
+    color:var(--rosa-ink);
+    padding: 40px 24px 40px;
+    transition: padding 0.35s ease;
+  }
+  #topbar.condensed{
+    padding: 14px 24px;
+  }
+  .topbar-inner{
+    max-width:var(--max);
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin:0;
+  }
+  nav{
+    display:flex;
+    gap:22px;
+  }
+  nav button{
+    background:none;
+    border:none;
+    color:var(--rosa-ink);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    cursor:pointer;
+    padding:4px 0;
+    border-bottom:1px solid transparent;
+    transition:border-color 0.2s ease;
+  }
+  nav button:hover, nav button.active{
+    border-bottom:1px solid var(--rosa-ink);
+  }
+  .thesis-wrap{
+    max-width:var(--max);
+    margin:28px auto 0;
+    overflow:hidden;
+    transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease;
+    max-height:220px;
+    opacity:1;
+  }
+  #topbar.condensed .thesis-wrap{
+    max-height:0;
+    opacity:0;
+    margin-top:0;
+  }
+  .thesis{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(26px, 4.6vw, 38px);
+    line-height:1.25;
+    margin:0;
+    max-width:12em;
+  }
+  .thesis .hl{
+    background:linear-gradient(to top, color-mix(in srgb, var(--marigold) 55%, transparent) 0.3em, transparent 0.3em);
+    padding: 0 0.05em;
+  }
+  .thesis .placeholder{
+    color:var(--rosa-ink);
+    opacity:0.75;
+    font-style:normal;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.38em;
+    display:block;
+    margin-top:14px;
+    letter-spacing:0.02em;
+  }
+
+  /* ---- drop-down panel (comes down from top, over the page) ---- */
+  #panel-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(43,23,16,0.35);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s ease;
+    z-index:20;
+  }
+  #panel-overlay.open{
+    opacity:1;
+    pointer-events:auto;
+  }
+  #panel{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    transform:translateY(-100%);
+    transition:transform 0.4s cubic-bezier(.4,0,.2,1);
+    z-index:25;
+    max-height:80vh;
+    overflow-y:auto;
+    box-shadow:0 12px 30px rgba(43,23,16,0.18);
+  }
+  #panel.open{
+    transform:translateY(0);
+  }
+  .panel-inner{
+    max-width:var(--max);
+    margin:0 auto;
+    padding: 90px 24px 50px;
+    position:relative;
+  }
+  .panel-close{
+    position:absolute;
+    top:24px;
+    right:24px;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--ink);
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    font-family:'IBM Plex Mono',monospace;
+    cursor:pointer;
+  }
+  .panel-section{display:none;}
+  .panel-section.active{display:block;}
+  .panel-section h2{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--marigold);
+    font-weight:500;
+    margin:0 0 20px;
+  }
+  .panel-section p{max-width:34em;}
+
+  .now-list{list-style:none;margin:0;padding:0;}
+  .now-list li{
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    gap:18px;
+  }
+  .now-list li:last-child{border-bottom:none;}
+  .now-list .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--turquesa);
+    padding-top:2px;
+    flex-shrink:0;
+    width:5em;
+  }
+  .writing-stub{
+    border:1px dashed var(--line);
+    padding:20px;
+    color:var(--ink);
+    opacity:0.7;
+    font-size:15px;
+  }
+
+  /* ---- page body (visible behind/below panel) ---- */
+  main{
+    max-width:var(--max);
+    margin:0 auto;
+    padding: 10vh 24px 14vh;
+  }
+  main p.lede{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:20px;
+    color:var(--turquesa);
+    max-width:26em;
+  }
+  footer{
+    padding: 6vh 24px 8vh;
+    border-top:1px solid var(--line);
+    max-width:var(--max);
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink);
+    opacity:0.7;
+  }
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);}
+  footer a:hover{border-color:var(--ink);}
+
+  @media (max-width:480px){
+    nav{gap:14px;}
+    .now-list li{flex-direction:column;gap:4px;}
+    .now-list .tag{width:auto;}
+  }
+</style>
+</head>
+<body>
+
+  <header id="topbar">
+    <div class="topbar-inner">
+      <p class="name">Jonathan Navarro</p>
+      <nav>
+        <button data-target="about">About</button>
+        <button data-target="now">Now</button>
+        <button data-target="writing">Writing</button>
+      </nav>
+    </div>
+    <div class="thesis-wrap">
+      <p class="thesis">
+        <span class="hl">[ Your one-line thesis goes here —</span> how you want to be seen, in your own words. ]
+        <span class="placeholder">← replace this line first</span>
+      </p>
+    </div>
+  </header>
+
+  <div id="panel-overlay"></div>
+  <div id="panel">
+    <div class="panel-inner">
+      <button class="panel-close" aria-label="Close">&times;</button>
+
+      <div class="panel-section" id="panel-about">
+        <h2>About</h2>
+        <p>[ A short paragraph — not a resume, not a bio. What you'd want a stranger to understand about how you think, three sentences max. ]</p>
+      </div>
+
+      <div class="panel-section" id="panel-now">
+        <h2>Currently</h2>
+        <ul class="now-list">
+          <li><span class="tag">thinking</span><span>[ a question or idea you're chewing on right now ]</span></li>
+          <li><span class="tag">building</span><span>[ something you're working toward ]</span></li>
+          <li><span class="tag">reading</span><span>[ optional — book, idea, thinker ]</span></li>
+        </ul>
+      </div>
+
+      <div class="panel-section" id="panel-writing">
+        <h2>Writing</h2>
+        <div class="writing-stub">
+          Nothing published yet — this is where future essays, notes, and projects will live. Each new piece becomes its own page linked from here.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <p class="lede">Scroll down — this is the resting state of the page. Use the nav above to drop in a section without leaving.</p>
+  </main>
+
+  <footer>
+    <span>&copy; 2026</span>
+    <a href="mailto:you@example.com">say hello</a>
+  </footer>
+
+<script>
+  const topbar = document.getElementById('topbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) {
+      topbar.classList.add('condensed');
+    } else {
+      topbar.classList.remove('condensed');
+    }
+  });
+
+  const panel = document.getElementById('panel');
+  const overlay = document.getElementById('panel-overlay');
+  const buttons = document.querySelectorAll('nav button');
+  const sections = document.querySelectorAll('.panel-section');
+  const closeBtn = document.querySelector('.panel-close');
+  let activeTarget = null;
+
+  function openPanel(target){
+    sections.forEach(s => s.classList.toggle('active', s.id === 'panel-' + target));
+    panel.classList.add('open');
+    overlay.classList.add('open');
+    buttons.forEach(b => b.classList.toggle('active', b.dataset.target === target));
+    activeTarget = target;
+  }
+  function closePanel(){
+    panel.classList.remove('open');
+    overlay.classList.remove('open');
+    buttons.forEach(b => b.classList.remove('active'));
+    activeTarget = null;
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      if (activeTarget === target) {
+        closePanel();
+      } else {
+        openPanel(target);
+      }
+    });
+  });
+  overlay.addEventListener('click', closePanel);
+  closeBtn.addEventListener('click', closePanel);
+</script>
+
+</body>
+</html>
